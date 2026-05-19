@@ -10,6 +10,10 @@ type AuthPageProps = {
   onBackToLanding: () => void
 }
 
+function getEmailRedirectUrl() {
+  return `${window.location.origin}/auth`
+}
+
 export function AuthPage({ onAuthenticated, onBackToLanding }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>('login')
   const [email, setEmail] = useState('')
@@ -87,6 +91,7 @@ export function AuthPage({ onAuthenticated, onBackToLanding }: AuthPageProps) {
         email,
         password,
         options: {
+          emailRedirectTo: getEmailRedirectUrl(),
           data: {
             full_name: fullName,
             business_name: businessName,

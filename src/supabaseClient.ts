@@ -24,11 +24,16 @@ export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : createMissingSupabaseClient()
 
+function getEmailRedirectUrl() {
+  return `${window.location.origin}/auth`
+}
+
 export async function signUp(email: string, password: string, fullName: string, businessName: string) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      emailRedirectTo: getEmailRedirectUrl(),
       data: {
         full_name: fullName,
         business_name: businessName,
