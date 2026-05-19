@@ -1,15 +1,28 @@
 import { createClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    'Missing Supabase credentials. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY environment variables.'
-  )
+export const supabaseConfigError =
+  'Missing Supabase credentials. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel, then redeploy.'
+
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
+
+function createMissingSupabaseClient() {
+  return new Proxy(
+    {},
+    {
+      get() {
+        throw new Error(supabaseConfigError)
+      },
+    },
+  ) as SupabaseClient
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : createMissingSupabaseClient()
 
 export async function signUp(email: string, password: string, fullName: string, businessName: string) {
   const { data, error } = await supabase.auth.signUp({

@@ -3,7 +3,11 @@ import type { User } from '@supabase/supabase-js'
 import App from './App.tsx'
 import { LandingPage } from './LandingPage.tsx'
 import { AuthPage } from './AuthPage.tsx'
-import { supabase } from './supabaseClient'
+import {
+  isSupabaseConfigured,
+  supabase,
+  supabaseConfigError,
+} from './supabaseClient'
 
 type Route = 'landing' | 'auth' | 'app'
 
@@ -25,9 +29,13 @@ function getRoute(): Route {
 export default function Root() {
   const [route, setRoute] = useState<Route>(getRoute)
   const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(isSupabaseConfigured)
 
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      return
+    }
+
     // Check current session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
@@ -68,6 +76,10 @@ export default function Root() {
   }, [])
 
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      return
+    }
+
     function onPopState() {
       const newRoute = getRoute()
       setRoute(newRoute)
@@ -95,10 +107,74 @@ export default function Root() {
   }, [])
 
   const handleLogout = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      return
+    }
+
     await supabase.auth.signOut()
     window.history.replaceState({}, '', '/')
     setRoute('landing')
   }, [])
+
+  if (!isSupabaseConfigured) {
+    return (
+      <div style={{
+        alignItems: 'center',
+        background: '#0b0f17',
+        color: '#94a3b8',
+        display: 'flex',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        padding: '24px',
+      }}>
+        <div style={{
+          background: '#111827',
+          border: '1px solid #243044',
+          borderRadius: '8px',
+          maxWidth: '560px',
+          padding: '24px',
+          width: '100%',
+        }}>
+          <p style={{
+            color: '#60a5fa',
+            fontSize: '12px',
+            fontWeight: 800,
+            letterSpacing: 0,
+            margin: '0 0 10px',
+            textTransform: 'uppercase',
+          }}>
+            PocketPOS setup required
+          </p>
+          <h1 style={{
+            color: '#f8fafc',
+            fontSize: '28px',
+            lineHeight: 1.1,
+            margin: '0 0 12px',
+          }}>
+            Supabase environment variables are missing
+          </h1>
+          <p style={{ lineHeight: 1.6, margin: '0 0 16px' }}>
+            {supabaseConfigError}
+          </p>
+          <div style={{
+            background: '#0f172a',
+            border: '1px solid #243044',
+            borderRadius: '7px',
+            color: '#e2e8f0',
+            display: 'grid',
+            fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
+            fontSize: '13px',
+            gap: '8px',
+            padding: '14px',
+          }}>
+            <span>VITE_SUPABASE_URL</span>
+            <span>VITE_SUPABASE_ANON_KEY</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   if (loading) {
     return (
