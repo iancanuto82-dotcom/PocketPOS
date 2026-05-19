@@ -325,17 +325,6 @@ export function AuthPage({ onAuthenticated, onBackToLanding }: AuthPageProps) {
               </p>
             )}
           </div>
-
-          <div className="auth-features">
-            <div className="auth-feature">
-              <strong>Separate POS</strong>
-              <span>Each account has its own products and transactions</span>
-            </div>
-            <div className="auth-feature">
-              <strong>Secure</strong>
-              <span>Your data is protected with Row Level Security</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>
